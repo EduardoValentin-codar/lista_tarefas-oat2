@@ -1,60 +1,59 @@
-const path = require('path');
-require('dotenv').config({ path: path.join(__dirname, '.env') });
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
 
-const express      = require('express');
-const mongoose     = require('mongoose');
-const cors         = require('cors');
-const swaggerUi    = require('swagger-ui-express');
-const swaggerJsDoc = require('swagger-jsdoc');
+const express = require("express");
+const mongoose = require("mongoose");
+const cors = require("cors");
+const swaggerUi = require("swagger-ui-express");
+const swaggerJsDoc = require("swagger-jsdoc");
 
-const app  = express();
+const app = express();
 const PORT = process.env.PORT || 3000;
 
-// ─── Swagger ──────────────────────────────────────────────────────────────────
+// Swagger
 const swaggerOptions = {
   definition: {
-    openapi: '3.0.0',
+    openapi: "3.0.0",
     info: {
-      title: 'API - Cadastro de Alunos',
-      version: '1.0.0',
-      description: 'API REST para cadastro de alunos com MongoDB — Disciplina: Desenvolvimento de APIs (SIS912) — Prof. Pedro Borges',
+      title: "API - Cadastro de Alunos",
+      version: "1.0.0",
+      description: "API REST para cadastro de alunos com MongoDB",
     },
-    servers: [{ url: `http://localhost:${PORT}` }],
+    servers: [{ url: "/" }],
   },
-  apis: ['./routes/*.js'],
+  apis: ["./routes/*.js"],
 };
 
 const swaggerDocs = swaggerJsDoc(swaggerOptions);
-// ─────────────────────────────────────────────────────────────────────────────
 
 // Middlewares
 app.use(cors({ origin: "*" }));
 app.use(express.json());
 
-// Swagger UI
-app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocs));
+// Servir frontend
+app.use(express.static(path.join(__dirname, "public")));
 
-// Rotas
-app.use('/alunos', require('./routes/alunos'));
+// Swagger
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
 
-// Rota raiz
-app.get('/', (req, res) => {
-  res.json({
-    mensagem: 'API de Cadastro de Alunos funcionando!',
-    docs: `http://localhost:${PORT}/docs`,
-  });
+// API
+app.use("/alunos", require("./routes/alunos"));
+
+// Página principal
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
-// Conexão com MongoDB
-mongoose.connect(process.env.MONGO_URI)
+// MongoDB
+mongoose
+  .connect(process.env.MONGO_URI)
   .then(() => {
-    console.log('✅ Conectado ao MongoDB!');
+    console.log("✅ Conectado ao MongoDB!");
     app.listen(PORT, () => {
       console.log(`🚀 Servidor rodando em http://localhost:${PORT}`);
-      console.log(`📄 Swagger docs em  http://localhost:${PORT}/docs`);
     });
   })
   .catch((err) => {
-    console.error('❌ Erro ao conectar ao MongoDB:', err.message);
+    console.error("❌ Erro ao conectar ao MongoDB:", err.message);
     process.exit(1);
   });
