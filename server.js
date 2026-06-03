@@ -34,8 +34,16 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
 // Swagger
-app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
+const CSS_URL =
+  "https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/4.1.0/swagger-ui.min.css";
 
+app.use(
+  "/docs",
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerDocs, {
+    customCssUrl: CSS_URL,
+  }),
+);
 // API
 app.use("/alunos", require("./routes/alunos"));
 
